@@ -1,0 +1,4 @@
+numpy==1.26.4 --hash=sha256:675d61ffbfa78604709862923189bad94014bef562cc35cf61d3a07bba02a7ed
+scipy==1.15.3 --hash=sha256:271e3713e645149ea5ea3e97b57fdab61ce61333f97cfae392c28ba786f9bb49
+lightgbm==4.6.0 --hash=sha256:cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d
+contest-harness==1.0.2 --hash=sha256:c5a6cadcb418b98ed136be07953ed09669c27de0b2d57aea3a68b1c6cfc8dc68

@@ -1,0 +1,26 @@
+[
+  {
+    "package": "numpy",
+    "version": "1.26.4",
+    "sha256": "675d61ffbfa78604709862923189bad94014bef562cc35cf61d3a07bba02a7ed",
+    "file": "numpy-1.26.4-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+  },
+  {
+    "package": "scipy",
+    "version": "1.15.3",
+    "sha256": "271e3713e645149ea5ea3e97b57fdab61ce61333f97cfae392c28ba786f9bb49",
+    "file": "scipy-1.15.3-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+  },
+  {
+    "package": "lightgbm",
+    "version": "4.6.0",
+    "sha256": "cb19b5afea55b5b61cbb2131095f50538bd608a00655f23ad5d25ae3e3bf1c8d",
+    "file": "lightgbm-4.6.0-py3-none-manylinux_2_28_x86_64.whl"
+  },
+  {
+    "package": "contest-harness",
+    "version": "1.0.2",
+    "sha256": "c5a6cadcb418b98ed136be07953ed09669c27de0b2d57aea3a68b1c6cfc8dc68",
+    "file": "contest_harness-1.0.2-py3-none-any.whl"
+  }
+]

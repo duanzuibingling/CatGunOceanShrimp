@@ -1,0 +1,50 @@
+"""Robust operating-condition calibration with deterministic training-engine bootstrap."""
+import argparse
+import hashlib
+import json
+import sys
+import time
+from pathlib import Path
+import numpy as np
+from adapter import selected_parent,nearest_condition
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+if __name__ == "__main__":
+    p=argparse.ArgumentParser()
+    for k in ("checkpoint","official","parent-extension","train","output"):
+        p.add_argument("--"+k,type=Path,required=True)
+    args=p.parse_args()
+    start=time.perf_counter()
+    sys.path.insert(0,str(args.official.resolve()))
+    from baselines.model import Model
+    parent=Model.load(args.checkpoint)
+    with np.load(args.parent_extension,allow_pickle=False) as z:
+        s={k:z[k] for k in z.files}
+    assert str(s["parent_sha256"])==digest(args.checkpoint)
+    rows=[json.loads(line) for line in args.train.read_text(encoding="utf8").splitlines() if line.strip()]
+    x=np.array([r["inputs"]["sensors"]+r["inputs"]["settings"] for r in rows])
+    y=np.array([r["answer"] for r in rows])
+    keys=[(r["meta"]["source_subset"],r["meta"]["unit"]) for r in rows]
+    index={k:i for i,k in enumerate(sorted(set(keys)))}
+    unit=np.array([index[k] for k in keys])
+    condition=nearest_condition(x,s["centers"])
+    base=selected_parent(x,parent,s)
+    master=np.argsort(base)
+    knots=[0.0]
+    fitted=[0.0]
+    for b in np.array_split(master,12):
+        knots.append(float(np.mean(base[b])))
+        fitted.append(float(np.mean(y[b])))
+    knots.append(float(s["upper_bound"])+1)
+    fitted.append(float(s["upper_bound"])+1)
+    s["calibration_inputs"]=np.array(knots)
+    s["calibration_outputs"]=np.maximum.accumulate(fitted)
+    args.output.mkdir()
+    s["prior_extension_sha256"]=np.array(digest(args.parent_extension))
+    ext=args.output/"extension.npz"
+    np.savez(ext,**s)
+    (args.output/"training.json").write_text(json.dumps(dict(argv=sys.argv,train_sha256=digest(args.train),
+        train_rows=len(y),parent_checkpoint_sha256=digest(args.checkpoint),parent_extension_sha256=digest(args.parent_extension),
+        extension_sha256=digest(ext),elapsed_wall_s=time.perf_counter()-start),ensure_ascii=False,indent=2),encoding="utf8")
